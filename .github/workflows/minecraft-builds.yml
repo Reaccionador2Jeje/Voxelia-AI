@@ -1,0 +1,70 @@
+name: Voxelia Minecraft builds
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'java-mod/**'
+      - 'bedrock-addon/**'
+      - 'voxelia_ai/**'
+      - '.github/workflows/minecraft-builds.yml'
+  pull_request:
+    paths:
+      - 'java-mod/**'
+      - 'bedrock-addon/**'
+      - 'voxelia_ai/**'
+      - '.github/workflows/minecraft-builds.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fabric:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Fabric mod
+        working-directory: java-mod
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxelia-java-fabric
+          path: java-mod/build/libs/*.jar
+          if-no-files-found: error
+
+  bedrock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package Bedrock add-on
+        run: |
+          mkdir -p dist
+          cd bedrock-addon
+          zip -r ../dist/voxelia-bedrock-addon.mcpack manifest.json scripts README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxelia-bedrock-addon
+          path: dist/voxelia-bedrock-addon.mcpack
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [fabric, bedrock]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/**/*.jar
+            dist/voxelia-bedrock-addon.mcpack
+          generate_release_notes: true
