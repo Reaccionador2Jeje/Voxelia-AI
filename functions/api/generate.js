@@ -51,7 +51,13 @@ function localPlan(prompt) {
     floor(5,5);for(let y=1;y<=8;y++)for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.abs(x)===2||Math.abs(z)===2)put(x,y,z);
     floor(5,5,material,9);
   }
-  const unique=new Map();\n  for(const p of placements){const key=p.x+","+p.y+","+p.z;const old=unique.get(key);if(old&&old.block!==p.block)throw new Error("Plano local con bloques incompatibles.");unique.set(key,p);}\n  return {title,prompt,structure,material,placements:validate({title,prompt,structure,material,placements:[...unique.values()]}).placements};
+  const unique=new Map();
+  for(const p of placements){
+    const key=p.x+","+p.y+","+p.z;
+    const previous=unique.get(key);
+    if(previous&&previous.block!==p.block) throw new Error("Plano local con bloques incompatibles.");
+    unique.set(key,p);
+  }\n  return {title,prompt,structure,material,placements:validate({title,prompt,structure,material,placements:[...unique.values()]}).placements};
 }
 function validate(plan) {
   if(!plan||typeof plan!=="object"||typeof plan.title!=="string"||!plan.title.trim()||plan.title.length>64||
