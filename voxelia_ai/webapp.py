@@ -35,6 +35,33 @@ class VoxeliaHandler(BaseHTTPRequestHandler):
         self._send(200, "text/html; charset=utf-8", page.read_bytes())
 
     def do_POST(self) -> None:
+        if self.path == "/api/blueprint":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length < 1 or length > 16_384:
+                    raise ValueError("La solicitud debe tener entre 1 y 16384 bytes.")
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict):
+                    raise ValueError("Solicitud no válida.")
+                prompt = payload.get("prompt", "")
+                mode = payload.get("mode", "ai")
+                if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 500:
+                    raise ValueError("Describe una construcción de 1 a 500 caracteres.")
+                if mode == "ai":
+                    blueprint, generation_mode, warning = generate_with_recovery(prompt, payload.get("provider"))
+                elif mode == "local":
+                    blueprint, generation_mode, warning = make_plan(prompt), "local", None
+                else:
+                    raise ValueError("Modo de generación no válido.")
+                result = blueprint.to_dict()
+                result["generation_mode"] = generation_mode
+                result["warning"] = warning
+                self._send(200, "application/json; charset=utf-8", json.dumps(result, ensure_ascii=False).encode("utf-8"))
+            except (ValueError, json.JSONDecodeError) as exc:
+                self._send(400, "application/json; charset=utf-8", json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8"))
+            except RuntimeError as exc:
+                self._send(502, "application/json; charset=utf-8", json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8"))
+            return
         if self.path != "/api/generate":
             self._send(404, "application/json", b'{"error":"Not found"}')
             return
