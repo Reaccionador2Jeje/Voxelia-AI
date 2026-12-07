@@ -3,9 +3,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .ai_provider import generate_blueprint
 from .exporters import export_packs
-from .models import load_model_config
+from .recovery import generate_with_recovery
 from .planner import make_plan
 
 
@@ -17,9 +16,10 @@ def main() -> int:
     parser.add_argument("--provider", choices=("openai", "openrouter", "ollama"), help="override VOXELIA_PROVIDER for this run")
     args = parser.parse_args()
     if args.ai:
-        config = load_model_config(args.provider)
-        blueprint = generate_blueprint(args.prompt, config)
-        print(f"AI model: {config.display_name} / {config.model}")
+        blueprint, generation_mode, warning = generate_with_recovery(args.prompt, args.provider)
+        print(f"Generation: {generation_mode}")
+        if warning:
+            print(f"Recovery: {warning}")
     else:
         blueprint = make_plan(args.prompt)
         print("Planner: deterministic local mode")
