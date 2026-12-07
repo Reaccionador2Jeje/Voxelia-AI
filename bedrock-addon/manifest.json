@@ -1,0 +1,22 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Voxelia AI Builder",
+    "description": "Crea estructuras dentro de Minecraft Bedrock con comandos de chat.",
+    "uuid": "9f4a7e3c-2b61-4a82-9d13-8c5f7a1e2046",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 21, 80]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "4c6d2a91-7e35-4f08-bc52-1a9e6d3f8072",
+      "version": [0, 1, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.0.0" }
+  ]
+}
