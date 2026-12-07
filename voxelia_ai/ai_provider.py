@@ -92,7 +92,7 @@ def generate_blueprint(prompt: str, config: ModelConfig, *, timeout: float = 45.
     if not prompt.strip() or len(prompt) > 500:
         raise ValueError("describe una construcción en 1–500 caracteres")
     if not config.api_key and config.provider != "ollama":
-        raise RuntimeError(f"provider '{config.provider}' needs VOXELIA_API_KEY")
+        raise ValueError(f"provider '{config.provider}' needs VOXELIA_API_KEY")
 
     is_openai = config.provider == "openai"
     endpoint = "/responses" if is_openai else "/chat/completions"
