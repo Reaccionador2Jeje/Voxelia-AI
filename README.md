@@ -27,7 +27,7 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 ### Run the generated function
 
 - **Java 1.21.1:** install `voxelia-java-datapack.zip` in the world's `datapacks` folder and reload. Execute at the desired origin with `execute as @s at @s run function voxelia:build`.
-- **Bedrock 1.21.80+:** import `voxelia-bedrock-pack.mcpack`, activate it in the world, enable cheats, then run `/execute as @s at @s run function voxelia:build`.
+- **Bedrock 1.21.80+:** import `voxelia-bedrock-pack.mcpack`, activate it in the world, enable cheats, then run `/execute as @s at @s run function build`.
 
 The server operator should review the generated preview and control who can invoke the function. The plan is relative to the executor's position; no external network, AI key, router, or host permissions are involved.
 
