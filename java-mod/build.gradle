@@ -27,4 +27,3 @@ java {
     withSourcesJar()
 }
 
-jar { from('../LICENSE') { rename { 'LICENSE_voxelia' } } }
