@@ -10,7 +10,7 @@ Requiere Python 3.10+ y no necesita dependencias externas para el servidor web:
 
 Abre http://127.0.0.1:8765. Describe una construcción, elige el modo local o IA, genera el plano, revisa la vista previa y descarga `voxelia-builds.zip`. El ZIP incluye `blueprint.json`, `PREVIEW.txt`, un datapack Java y un behavior pack Bedrock.
 
-El modo local no necesita claves y genera diseños sencillos deterministas. El modo IA utiliza el proveedor configurado en el entorno del servidor. Proveedores incluidos: OpenAI, OpenRouter y Ollama compatible con Chat Completions.
+La web publicada usa una Pages Function en `/api/generate` y tiene como modelo predeterminado **Gemma 4 26B (`@cf/google/gemma-4-26b-a4b-it`) mediante Cloudflare Workers AI**. No requiere claves de proveedor. Si la inferencia falla o se agota la cuota gratuita, Voxelia recurre al generador local y conserva la exportación. El servidor Python local sigue disponible para desarrollo y para los proveedores OpenAI, OpenRouter y Ollama.
 
 ## Usar la IA
 
