@@ -6,7 +6,7 @@
   "description": "Generate Minecraft structures in-game using the Voxelia AI local service.",
   "authors": ["AtDev"],
   "contact": { "sources": "https://github.com/Reaccionador2Jeje/Voxelia-AI" },
-  "license": "MIT",
+  "license": "All Rights Reserved",
   "environment": "*",
   "entrypoints": { "main": ["dev.atdev.voxelia.VoxeliaMod"] },
   "depends": {
