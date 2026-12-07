@@ -147,6 +147,6 @@ export async function onRequestPost({request,env}) {
       try{plan=await generateAI(prompt,env);}
       catch(error){plan=localPlan(prompt);generation_mode="local_fallback";warning="El modelo IA no estuvo disponible; Voxelia creó un plano local para que no pierdas tu construcción. "+String(error?.message||error);}
     }
-    return Response.json(buildPacks({...plan,prompt}),{headers:{"Cache-Control":"no-store"}});
+    return Response.json({...buildPacks({...plan,prompt}),warning,generation_mode,model:mode==="ai"?MODEL:null},{headers:{"Cache-Control":"no-store"}});
   }catch(error){return Response.json({error:String(error?.message||"Error interno de Voxelia.")},{status:400});}
 }
