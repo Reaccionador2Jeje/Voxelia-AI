@@ -23,7 +23,7 @@ function buildHouse(player) {
   for (let x = 0; x < 7; x++) for (let z = 0; z < 7; z++) put(x, 0, z, 'minecraft:oak_planks');
   for (let y = 1; y <= 4; y++) {
     for (let x = 0; x < 7; x++) {
-      put(x, y, 0, 'minecraft:oak_planks');
+      if (!(y <= 2 && (x === 3 || x === 2 || x === 4))) put(x, y, 0, 'minecraft:oak_planks');
       put(x, y, 6, 'minecraft:oak_planks');
     }
     for (let z = 1; z < 6; z++) {
@@ -32,7 +32,6 @@ function buildHouse(player) {
     }
   }
   for (let x = 0; x < 7; x++) for (let z = 0; z < 7; z++) put(x, 5, z, 'minecraft:spruce_planks');
-  put(3, 1, 0, 'minecraft:air'); put(3, 2, 0, 'minecraft:air');
   put(2, 2, 0, 'minecraft:glass'); put(4, 2, 0, 'minecraft:glass');
   player.sendMessage(`§aVoxelia: estructura creada (${placed} posiciones procesadas).`);
 }
