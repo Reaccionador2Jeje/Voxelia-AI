@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<title>Voxelia AI — Construye tu mundo</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#131c27;--line:#263648;--text:#edf4fb;--muted:#9aabba;--accent:#8be0bd;--blue:#8cbcff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3441 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,100% - 32px);margin:auto;padding:42px 0 64px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#8be0bd,#4b8fbd);display:grid;place-items:center;color:#10202a;font-weight:900;font-size:21px}
+h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.04;letter-spacing:-.05em;margin:48px 0 12px}.lead{color:var(--muted);max-width:650px;margin:0 0 28px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:18px}.panel{background:linear-gradient(160deg,#172331,#111923);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.panel h2{font-size:1.05rem;margin:0 0 16px}.hint,.muted{color:var(--muted);font-size:.9rem}textarea{width:100%;min-height:128px;resize:vertical;border:1px solid #35495d;border-radius:12px;background:#0c141e;color:var(--text);padding:14px;font:inherit}textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}select{background:#0c141e;border:1px solid #35495d;color:var(--text);padding:10px;border-radius:10px;min-width:0;flex:1}button{border:0;border-radius:11px;background:var(--accent);color:#10221e;font-weight:750;padding:12px 18px;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:#26384b;color:var(--text)}.status{min-height:26px;color:var(--blue);font-size:.9rem;margin:10px 0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.stat{background:#0b141e;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem}.preview{background:#0a1119;border:1px solid var(--line);border-radius:12px;overflow:hidden}.preview-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.canvas-wrap{height:290px;display:grid;place-items:center;background:linear-gradient(#0d1722,#101d25)}canvas{width:100%;height:100%;display:block}.preview-foot{padding:12px 14px;color:var(--muted);font-size:.85rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c8d7e5;font-size:.82rem;max-height:170px;overflow:auto;margin:14px 0 0}.download{margin-top:14px;width:100%}.download:disabled{display:none}.footer{color:var(--muted);font-size:.83rem;margin-top:24px}@media(max-width:760px){main{padding-top:24px}.layout{grid-template-columns:1fr}h1{margin-top:34px}.panel{padding:17px}.canvas-wrap{height:240px}}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="mark" aria-hidden="true">V</div><div><strong>VOXELIA AI</strong><div class="muted">Java Edition + Bedrock Edition</div></div></header>
+<h1>Imagina tu mundo.<br><span style="color:var(--accent)">Voxelia lo construye.</span></h1>
+<p class="lead">Describe una construcción en español, revisa el plano y exporta los paquetes para ambas ediciones de Minecraft.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="create-title"><h2 id="create-title">01 / Diseña tu construcción</h2>
+<label for="prompt">¿Qué quieres construir?</label><textarea id="prompt" maxlength="500" placeholder="Ej.: Un castillo oscuro de piedra con torres y una entrada grande"></textarea>
+<div class="controls"><select id="mode" aria-label="Modo de generación"><option value="local">Generador local (sin conexión IA)</option><option value="ai">Modelo IA configurado en el servidor</option></select><select id="provider" aria-label="Proveedor IA"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="ollama">Ollama local</option></select></div>
+<button id="generate">Generar plano</button><div id="status" class="status" role="status" aria-live="polite">Listo para crear.</div>
+<p class="hint">La IA, si se activa, se ejecuta en el servidor. Las claves nunca se envían al navegador. El modo local no necesita claves.</p>
+</section>
+<section class="panel" aria-labelledby="preview-title"><h2 id="preview-title">02 / Vista previa del plano</h2>
+<div class="stats"><span class="stat" id="block-count">0 bloques</span><span class="stat" id="build-title">Sin plano</span></div>
+<div class="preview"><div class="preview-head"><strong>Vista superior</strong><span class="muted">Plano relativo al jugador</span></div><div class="canvas-wrap"><canvas id="map" width="640" height="420" aria-label="Vista superior de los bloques generados"></canvas></div><div class="preview-foot">La vista es una representación 2D. Revisa el archivo PREVIEW.txt antes de ejecutar la construcción.</div></div>
+<pre id="preview-text">Tu construcción aparecerá aquí.</pre>
+<button id="download" class="download" disabled>Descargar Java + Bedrock (.zip)</button>
+</section></div>
+<p class="footer">Voxelia genera un único plano validado y lo exporta a datapack Java y behavior pack Bedrock. No está afiliado a Mojang ni Microsoft.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let lastBundle=null;
+function draw(placements){const canvas=$("map"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0d1722";ctx.fillRect(0,0,canvas.width,canvas.height);if(!placements.length)return;const xs=placements.map(p=>p.x),zs=placements.map(p=>p.z);const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);const spanX=Math.max(1,maxX-minX+1),spanZ=Math.max(1,maxZ-minZ+1),scale=Math.min(500/spanX,300/spanZ);const ox=(640-spanX*scale)/2,oy=(420-spanZ*scale)/2;const colors={"minecraft:stone":"#8795a3","minecraft:stone_bricks":"#8998a8","minecraft:deepslate_bricks":"#566575","minecraft:bricks":"#b87969","minecraft:oak_planks":"#b88b58","minecraft:spruce_planks":"#806044","minecraft:grass_block":"#568b55","minecraft:sandstone":"#d1b77c","minecraft:oak_leaves":"#4d8c61","minecraft:glass":"#9acbd5"};const top=new Map();for(const p of placements){const k=p.x+","+p.z;if(!top.has(k)||top.get(k).y<p.y)top.set(k,p)}for(const p of top.values()){ctx.fillStyle=colors[p.block]||"#83a7bd";ctx.fillRect(ox+(p.x-minX)*scale,oy+(p.z-minZ)*scale,Math.max(2,scale-1),Math.max(2,scale-1))}}
+$("mode").addEventListener("change",()=>{$("provider").disabled=$("mode").value!=="ai"});
+$("generate").addEventListener("click",async()=>{const prompt=$("prompt").value.trim();if(!prompt){$("status").textContent="Escribe qué quieres construir.";return}const btn=$("generate");btn.disabled=true;$("status").textContent="Generando y validando el plano…";lastBundle=null;$("download").disabled=true;try{const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,mode:$("mode").value,provider:$("provider").value})});const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo generar el plano.");$("block-count").textContent=data.blocks+" bloques";$("build-title").textContent=data.title; $("preview-text").textContent=data.preview;draw(data.placements);lastBundle=data.bundle;$("download").disabled=false;$("status").textContent="Plano validado. ¡Java y Bedrock están listos para exportar!";}catch(error){$("status").textContent=error.message}finally{btn.disabled=false}});
+$("download").addEventListener("click",()=>{if(!lastBundle)return;const raw=atob(lastBundle),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));const a=document.createElement("a");a.href=url;a.download="voxelia-builds.zip";a.click();URL.revokeObjectURL(url)});
+$("provider").disabled=true;
+</script></body></html>
