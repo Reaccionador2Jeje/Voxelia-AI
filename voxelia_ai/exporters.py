@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -9,8 +10,6 @@ from .blueprint import Blueprint
 
 PACK_FORMAT_JAVA = 48  # Java Edition 1.21–1.21.1
 BEDROCK_MIN_ENGINE_VERSION = [1, 21, 80]
-PACK_UUID = "640a66d0-c0b8-4a0e-8f3c-62dab37e0b11"
-MODULE_UUID = "4da635ca-f815-47aa-9eed-31c19217ad1d"
 
 
 def _function(blueprint: Blueprint, edition: str) -> str:
@@ -18,7 +17,7 @@ def _function(blueprint: Blueprint, edition: str) -> str:
     if edition == "java":
         invocation = "# Run at the desired origin: execute as @s at @s run function voxelia:build"
     elif edition == "bedrock":
-        invocation = "# Run at the desired origin: execute as @s at @s run function build"
+        invocation = "# In Bedrock, stand at the desired origin and run: /function build"
     else:
         raise ValueError(f"unsupported edition: {edition}")
     lines = [
@@ -78,21 +77,36 @@ def export_packs(blueprint: Blueprint, output: Path) -> list[Path]:
     bedrock_manifest = {
         "format_version": 2,
         "header": {
-            "name": "Voxelia AI",
-            "description": "Generated cross-edition structure",
-            "uuid": PACK_UUID,
-            "version": [0, 1, 0],
+            "name": f"Voxelia AI - {blueprint.title[:48]}",
+            "description": f"Generated structure: {blueprint.title}",
+            "uuid": str(uuid.uuid4()),
+            "version": [1, 0, 0],
             "min_engine_version": BEDROCK_MIN_ENGINE_VERSION,
         },
         "modules": [{
             "type": "data",
-            "uuid": MODULE_UUID,
-            "version": [0, 1, 0],
+            "uuid": str(uuid.uuid4()),
+            "version": [1, 0, 0],
         }],
     }
+    bedrock_readme = (
+        "VOXELIA AI - BEDROCK BUILD\n"
+        "==========================\n\n"
+        f"Structure: {blueprint.title}\n"
+        f"Blocks: {len(blueprint.placements)}\n\n"
+        "INSTALLATION\n"
+        "1. Open this .mcpack file on your device to import it into Minecraft.\n"
+        "2. Edit your world and activate the Voxelia AI behavior pack.\n"
+        "3. Enable cheats for this world (functions require commands).\n"
+        "4. Enter the world, stand where the CENTER of the build should be,\n"
+        "   then run: /function build\n\n"
+        "The function uses 'keep': existing blocks are not replaced.\n"
+        "Review PREVIEW.txt and blueprint.json from the downloaded ZIP first.\n"
+    )
     bedrock_files = {
         "manifest.json": json.dumps(bedrock_manifest, ensure_ascii=False, indent=2) + "\n",
         "functions/build.mcfunction": _function(blueprint, "bedrock"),
+        "VOXELIA-README.txt": bedrock_readme,
     }
 
     written = _write_files(java_root, java_files)
