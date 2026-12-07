@@ -104,3 +104,22 @@ La generación remota está protegida por una capa común para OpenAI, OpenRoute
 - Si el proveedor, la configuración o el modelo siguen fallando, cambia al planificador local y exporta igualmente Java y Bedrock. La interfaz informa que se usó el modo de respaldo.
 
 Esta recuperación no puede corregir una caída externa ni solucionar credenciales inválidas, pero evita que esos fallos destruyan el flujo de creación. El modo de respaldo es determinista y puede producir un diseño más sencillo que el solicitado; el usuario debe revisar la vista previa.
+
+
+## Integraciones dentro de Minecraft
+
+Voxelia ahora incluye dos paquetes distintos, porque Java y Bedrock no cargan el mismo tipo de modificación:
+
+- **Java Edition 1.21.1 — Fabric:** el mod registra `/voxelia build <descripción>`, consulta el endpoint local `/api/blueprint` y coloca el plano validado en el mundo, sin reemplazar bloques existentes. Requiere Fabric Loader, Fabric API, Java 21 y el servicio Python de Voxelia ejecutándose en la misma máquina que el servidor.
+- **Bedrock Edition 1.21.80+ — Add-On:** el paquete de demostración registra `!voxelia casa` y `!voxelia torre` en el chat. Esta primera integración usa plantillas locales; todavía no consume los proveedores IA ni el endpoint Python desde el cliente Bedrock.
+
+Los builds automáticos publican artefactos separados: `.jar` para Fabric y `.mcpack` para Bedrock. No son intercambiables.
+
+### Publicación comunitaria
+
+El objetivo de distribución multiplataforma es **CurseForge**. CurseForge tiene flujos de publicación para mods Java y también guías oficiales para instalar complementos Bedrock. Para mantener compatibilidad correcta, deben crearse dos entradas de proyecto relacionadas: una de Minecraft Java/Fabric y otra de Minecraft Bedrock/Add-On. Los archivos quedan construidos por GitHub Actions; la primera entrega debe subirse desde el panel de autor y pasar la revisión de CurseForge. No se suben automáticamente porque eso requiere una cuenta de autor y credenciales de publicación que no están configuradas en este repositorio.
+
+- Panel de autores: https://authors.curseforge.com/
+- Guía oficial de Add-Ons Bedrock: https://blog.curseforge.com/how-to-add-minecraft-bedrock-mods/
+
+Consulta `java-mod/README.md` y `bedrock-addon/README.md` para instalar cada integración.
