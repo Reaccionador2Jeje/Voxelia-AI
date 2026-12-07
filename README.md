@@ -31,11 +31,41 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 
 The server operator should review the generated preview and control who can invoke the function. The plan is relative to the executor's position; no external network, AI key, router, or host permissions are involved.
 
+## Modelos y proveedores preconfigurados
+
+El catálogo está en `config/models.json` y deja cada proveedor con `display_name`, `model` y `base_url`. Incluye presets para OpenAI, OpenRouter y Ollama local. El preset de OpenRouter exige que pongas el ID exacto disponible en tu cuenta; el catálogo no asume que todos los modelos están habilitados.
+
+Los valores se pueden cambiar por variables de entorno sin modificar el código:
+
+```sh
+export VOXELIA_PROVIDER=ollama  # openai | openrouter | ollama
+export VOXELIA_MODEL=qwen3:8b
+export VOXELIA_BASE_URL=http://localhost:11434/v1
+# Para servicios con clave, usa una variable de entorno; no la pegues en archivos, prompts ni comandos guardados.
+export VOXELIA_API_KEY='tu-clave-local'
+```
+
+Para OpenAI el preset usa `gpt-6.2-sol` y `https://api.openai.com/v1`; para Ollama, `qwen3:8b` y `http://localhost:11434/v1`. Confirma que el modelo aparezca habilitado en tu cuenta o descargado localmente. El cargador rechaza URLs HTTP remotas y evita mostrar la clave al serializar la configuración. La clave nunca se incluye en un blueprint ni en los paquetes del juego.
+
+Puedes inspeccionar los presets desde Python:
+
+```python
+from voxelia_ai.models import list_model_presets, load_model_config
+print(list_model_presets())
+print(load_model_config().safe_dict())
+```
+
+**Esto configura los datos del proveedor, pero todavía no envía solicitudes al modelo.** La construcción actual sigue usando el planificador determinista; conectar la inferencia y convertir respuestas en planos validados queda para la siguiente etapa.
+
 ## Roadmap
 
-1. This safe local planner and cross-edition export format.
-2. Preview/edit/approve interaction before building in-game.
-3. Optional AI provider that returns only the blueprint schema; provider keys stay server-side and are never included in packs.
+1. Safe local planner, cross-edition export, and model/provider configuration.
+2. Connect an optional AI provider that returns only the blueprint schema; provider keys stay server-side and are never included in packs.
+3. Preview/edit/approve interaction before building in-game.
 4. Native Java and Bedrock in-game integrations, permission checks, rate limits, rollback, and public-server moderation tools.
+
+Official references: [OpenAI models](https://developers.openai.com/api/docs/models), [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility). OpenRouter's model ID and endpoint may vary by provider catalog/account; set them in `config/models.json` or override them with environment variables.
+
+Voxelia AI is an independent community project and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Microsoft Corporation. No game files are distributed here.
 
 Voxelia AI is an independent community project and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Microsoft Corporation. No game files are distributed here.
