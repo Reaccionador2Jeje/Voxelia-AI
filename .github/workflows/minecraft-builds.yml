@@ -46,7 +46,7 @@ jobs:
         run: |
           mkdir -p dist
           cd bedrock-addon
-          zip -r ../dist/voxelia-bedrock-addon.mcpack manifest.json scripts README.md
+          zip -r ../dist/voxelia-bedrock-addon.mcpack manifest.json scripts
       - uses: actions/upload-artifact@v4
         with:
           name: voxelia-bedrock-addon
