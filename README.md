@@ -55,7 +55,38 @@ print(list_model_presets())
 print(load_model_config().safe_dict())
 ```
 
-**Esto configura los datos del proveedor, pero todavía no envía solicitudes al modelo.** La construcción actual sigue usando el planificador determinista; conectar la inferencia y convertir respuestas en planos validados queda para la siguiente etapa.
+### Generar con un modelo
+
+El modo de IA está disponible con `--ai`. Es el único modo que envía la descripción al proveedor; puede consumir cuota o generar costos según tu cuenta. El modo local sin ese flag no hace solicitudes de red.
+
+```sh
+# Ollama local (asegúrate de tener Ollama activo y qwen3:8b descargado)
+VOXELIA_PROVIDER=ollama VOXELIA_MODEL=qwen3:8b \\
+  python3 -m voxelia_ai.cli --ai "un castillo de piedra con una entrada grande" -o build/castillo
+
+# OpenAI: define VOXELIA_API_KEY de forma segura en tu entorno antes de ejecutarlo
+VOXELIA_PROVIDER=openai VOXELIA_API_KEY="$VOXELIA_API_KEY" \\
+  python3 -m voxelia_ai.cli --ai "una casa de madera con ventanas" -o build/casa
+
+# OpenRouter: selecciona un ID exacto de tu catálogo/cuenta
+VOXELIA_PROVIDER=openrouter VOXELIA_MODEL='provider/model-id' VOXELIA_API_KEY="$VOXELIA_API_KEY" \\
+  python3 -m voxelia_ai.cli --ai "un puente de ladrillo" -o build/puente
+```
+
+El adaptador usa OpenAI Responses API para OpenAI y el formato OpenAI-compatible Chat Completions para OpenRouter/Ollama. Las respuestas de la IA pasan por el mismo validador de lista permitida, coordenadas, duplicados y límite de bloques; si la respuesta no cumple el esquema, se rechaza y no se exporta. La clave solo se adjunta a la llamada desde el proceso y nunca se imprime ni se empaqueta. **La IA propone un plano: revisa `PREVIEW.txt` y el `blueprint.json` antes de ejecutarlo en el mundo.**
+
+Las pruebas mockean las respuestas HTTP; no contactan proveedores ni consumen créditos.
+
+## Roadmap
+
+1. Safe local planner, cross-edition export, and model/provider configuration.
+2. AI generation through configured APIs, with strict blueprint validation.
+3. Preview/edit/approve interaction before building in-game.
+4. Native Java and Bedrock in-game integrations, permission checks, rate limits, rollback, and public-server moderation tools.
+
+Official references: [OpenAI models](https://developers.openai.com/api/docs/models), [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility). OpenRouter's model ID and endpoint may vary by provider catalog/account; set them in `config/models.json` or override them with environment variables.
+
+Voxelia AI is an independent community project and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Microsoft Corporation. No game files are distributed here.
 
 ## Roadmap
 
