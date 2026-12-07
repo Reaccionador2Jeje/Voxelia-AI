@@ -59,7 +59,7 @@ public final class VoxeliaMod implements ModInitializer {
                                                 }
                                             }));
                                             return 1;
-                                        }))));
+                                        })))));
         Voxelia.LOG.info("Voxelia Fabric mod loaded. API: {}", API);
     }
 
