@@ -108,14 +108,19 @@ class PlannerTests(unittest.TestCase):
             export_packs(make_plan("puente de ladrillo"), output)
             java = output / "java/data/voxelia/function/build.mcfunction"
             bedrock = output / "bedrock/VoxeliaAI_BP/functions/build.mcfunction"
-            self.assertEqual(java.read_text(), bedrock.read_text())
             self.assertIn(" keep", java.read_text())
+            self.assertIn("function voxelia:build", java.read_text())
+            self.assertIn("function build", bedrock.read_text())
             with ZipFile(output / "voxelia-java-datapack.zip") as z:
+                self.assertIn("pack.mcmeta", z.namelist())
                 self.assertIn("data/voxelia/function/build.mcfunction", z.namelist())
             with ZipFile(output / "voxelia-bedrock-pack.mcpack") as z:
-                self.assertIn("VoxeliaAI_BP/manifest.json", z.namelist())
-                manifest = json.loads(z.read("VoxeliaAI_BP/manifest.json"))
+                self.assertIn("manifest.json", z.namelist())
+                self.assertIn("functions/build.mcfunction", z.namelist())
+                self.assertNotIn("VoxeliaAI_BP/manifest.json", z.namelist())
+                manifest = json.loads(z.read("manifest.json"))
                 self.assertEqual(manifest["format_version"], 2)
+                self.assertEqual(manifest["min_engine_version"], [1, 21, 80])
 
 
 if __name__ == "__main__":
