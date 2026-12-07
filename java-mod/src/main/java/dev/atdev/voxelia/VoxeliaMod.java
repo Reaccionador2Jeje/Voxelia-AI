@@ -64,8 +64,7 @@ public final class VoxeliaMod implements ModInitializer {
     }
 
     private static CompletableFuture<String> requestBlueprint(String prompt) {
-        String payload = "{\"prompt\":" + com.google.gson.GsonBuilder.class.getName();
-        payload = new com.google.gson.Gson().toJson(java.util.Map.of("prompt", prompt));
+        String payload = new com.google.gson.Gson().toJson(java.util.Map.of("prompt", prompt));
         HttpRequest request = HttpRequest.newBuilder(URI.create(API + "/api/blueprint"))
                 .timeout(Duration.ofSeconds(60))
                 .header("Content-Type", "application/json")
