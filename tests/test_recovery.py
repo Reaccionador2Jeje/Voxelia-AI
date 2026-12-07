@@ -20,7 +20,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(mode, "remote_ai_repaired")
         self.assertIsNotNone(warning)
         self.assertEqual(generate.call_count, 2)
-        self.assertIn("RECOVERY", generate.call_args.kwargs["repair_feedback"].upper())
+        self.assertIn("CORRECTED JSON", generate.call_args.kwargs["repair_feedback"].upper())
 
     def test_remote_outage_falls_back_without_losing_build(self):
         with patch("voxelia_ai.recovery.load_model_config", return_value=self.config), patch(
