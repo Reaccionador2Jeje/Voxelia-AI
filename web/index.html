@@ -21,7 +21,7 @@ h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.04;letter-spacing:-.05em;margi
 <label for="prompt">¿Qué quieres construir?</label><textarea id="prompt" maxlength="500" placeholder="Ej.: Un castillo oscuro de piedra con torres y una entrada grande"></textarea>
 <div class="controls"><select id="mode" aria-label="Modo de generación"><option value="ai" selected>IA predeterminada · Gemma 4 26B</option><option value="local">Generador local (sin IA)</option></select><span class="stat">Cloudflare Workers AI · sin clave API</span></div>
 <button id="generate">Generar plano</button><div id="status" class="status" role="status" aria-live="polite">Listo para crear.</div>
-<p class="hint">La IA, si se activa, se ejecuta en el servidor. Las claves nunca se envían al navegador. Gemma 4 26B es el modelo predeterminado; si falla o se agota la cuota gratuita, Voxelia usa el generador local.</p>
+<p class="hint">Gemma 4 26B es el modelo predeterminado y se ejecuta en Cloudflare; no necesitas una clave API. La cuota gratuita es de 10.000 Neurons al día. Si falla o se agota, Voxelia usa el generador local.</p>
 </section>
 <section class="panel" aria-labelledby="preview-title"><h2 id="preview-title">02 / Vista previa del plano</h2>
 <div class="stats"><span class="stat" id="block-count">0 bloques</span><span class="stat" id="build-title">Sin plano</span></div>
