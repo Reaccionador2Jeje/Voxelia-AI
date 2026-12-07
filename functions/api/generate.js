@@ -86,12 +86,14 @@ function parseModelText(result) {
   return JSON.parse(trimmed.slice(start,end+1));
 }
 async function generateAI(prompt,env) {
-  if(!env.AI||typeof env.AI.run!=="function")throw new Error("Falta enlazar Workers AI en Cloudflare Pages (binding llamado AI).");
+  if(!env.MODEL||typeof env.MODEL.fetch!=="function")throw new Error("El servicio privado del modelo no está enlazado a Voxelia.");
   let lastError;
   for(let attempt=0;attempt<2;attempt++){
     try{
       const messages=[{role:"system",content:SYSTEM+(lastError?" Corrige el error anterior: "+lastError:"")},{role:"user",content:prompt}];
-      const result=await env.AI.run(MODEL,{messages,max_tokens:12000,temperature:0.25});
+      const response=await env.MODEL.fetch(new Request("https://voxelia-ai-model/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})}));
+      const result=await response.json();
+      if(!response.ok)throw new Error(result?.error||"Workers AI no pudo completar la solicitud.");
       return validate(parseModelText(result));
     }catch(error){lastError=String(error?.message||error);}
   }
