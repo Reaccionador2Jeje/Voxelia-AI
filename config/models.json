@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "active_provider": "openai",
+  "providers": {
+    "openai": {
+      "display_name": "OpenAI",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-6.2-sol",
+      "api_key_env": "VOXELIA_API_KEY",
+      "model_env": "VOXELIA_MODEL",
+      "base_url_env": "VOXELIA_BASE_URL"
+    },
+    "openrouter": {
+      "display_name": "OpenRouter (OpenAI-compatible)",
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "YOUR_PROVIDER/MODEL_ID",
+      "api_key_env": "VOXELIA_API_KEY",
+      "model_env": "VOXELIA_MODEL",
+      "base_url_env": "VOXELIA_BASE_URL"
+    },
+    "ollama": {
+      "display_name": "Ollama local",
+      "base_url": "http://localhost:11434/v1",
+      "model": "qwen3:8b",
+      "api_key_env": "VOXELIA_API_KEY",
+      "model_env": "VOXELIA_MODEL",
+      "base_url_env": "VOXELIA_BASE_URL"
+    }
+  }
+}
