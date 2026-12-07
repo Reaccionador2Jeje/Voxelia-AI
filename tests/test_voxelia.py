@@ -2,12 +2,17 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
+
+from io import BytesIO
+from urllib.request import Request
 
 from voxelia_ai.blueprint import Blueprint, BlockPlacement
 from voxelia_ai.exporters import export_packs
 from voxelia_ai.planner import make_plan
-from voxelia_ai.models import list_model_presets, load_model_config
+from voxelia_ai.models import ModelConfig, list_model_presets, load_model_config
+from voxelia_ai.ai_provider import generate_blueprint
 
 
 class PlannerTests(unittest.TestCase):
@@ -53,6 +58,49 @@ class PlannerTests(unittest.TestCase):
     def test_openrouter_requires_a_real_model_id(self):
         with self.assertRaises(ValueError):
             load_model_config("openrouter", environ={})
+
+    def test_ai_chat_provider_parses_and_validates_response(self):
+        response = {"choices": [{"message": {"content": json.dumps({
+            "title": "Torre IA", "structure": "torre", "material": "stone",
+            "placements": [{"x": 0, "y": 0, "z": 0, "block": "minecraft:stone_bricks"}],
+        })}}]}
+        config = ModelConfig("ollama", "Ollama local", "qwen3:8b", "http://localhost:11434/v1")
+        with patch("voxelia_ai.ai_provider.urllib.request.urlopen", return_value=BytesIO(json.dumps(response).encode())) as open_url:
+            plan = generate_blueprint("una torre", config)
+        self.assertEqual(plan.title, "Torre IA")
+        request = open_url.call_args.args[0]
+        self.assertIsInstance(request, Request)
+        self.assertTrue(request.full_url.endswith("/chat/completions"))
+        self.assertNotIn("Authorization", request.headers)
+
+    def test_ai_openai_uses_responses_endpoint_and_secret_not_in_payload(self):
+        response = {"output": [{"content": [{"type": "output_text", "text": json.dumps({
+            "title": "Casa IA", "structure": "casa", "material": "oak",
+            "placements": [{"x": 0, "y": 0, "z": 0, "block": "minecraft:oak_planks"}],
+        })}]}]}
+        config = ModelConfig("openai", "OpenAI", "gpt-6.2-sol", "https://api.openai.com/v1", "secret-for-test")
+        with patch("voxelia_ai.ai_provider.urllib.request.urlopen", return_value=BytesIO(json.dumps(response).encode())) as open_url:
+            plan = generate_blueprint("una casa", config)
+        req = open_url.call_args.args[0]
+        self.assertTrue(req.full_url.endswith("/responses"))
+        self.assertEqual(req.get_header("Authorization"), "Bearer secret-for-test")
+        self.assertNotIn("secret-for-test", req.data.decode())
+        self.assertEqual(len(plan.placements), 1)
+
+    def test_ai_rejects_unsafe_model_output(self):
+        response = {"choices": [{"message": {"content": json.dumps({
+            "title": "Unsafe", "structure": "test", "material": "x",
+            "placements": [{"x": 0, "y": 0, "z": 0, "block": "minecraft:tnt"}],
+        })}}]}
+        config = ModelConfig("ollama", "Ollama local", "qwen3:8b", "http://localhost:11434/v1")
+        with patch("voxelia_ai.ai_provider.urllib.request.urlopen", return_value=BytesIO(json.dumps(response).encode())):
+            with self.assertRaises(ValueError):
+                generate_blueprint("una construcción", config)
+
+    def test_ai_requires_api_key_for_cloud_provider(self):
+        config = ModelConfig("openrouter", "OpenRouter", "some/model", "https://openrouter.ai/api/v1")
+        with self.assertRaisesRegex(ValueError, "VOXELIA_API_KEY"):
+            generate_blueprint("una casa", config)
 
     def test_both_exports_and_safe_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
