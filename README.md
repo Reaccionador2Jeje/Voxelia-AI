@@ -91,3 +91,16 @@ Abre `http://127.0.0.1:8765` en el navegador. Puedes generar con el planificador
 Para escuchar en otra interfaz o puerto, configura `VOXELIA_HOST` y `VOXELIA_PORT` en el entorno antes de iniciar el servidor. No expongas el servidor local a Internet sin añadir autenticación y protección de despliegue.
 
 La vista previa es 2D; todavía no es una integración dentro del cliente de Minecraft. La ejecución en el juego sigue siendo manual mediante los paquetes exportados.
+
+
+## Recuperación automática de proveedores
+
+La generación remota está protegida por una capa común para OpenAI, OpenRouter y endpoints compatibles como Ollama:
+
+- Reintenta automáticamente fallos temporales de red, timeout, HTTP 429 y errores HTTP 5xx, con pausas progresivas.
+- Distingue errores de autenticación/permisos y solicitudes incompatibles sin imprimir claves ni cabeceras.
+- Acepta JSON rodeado por bloques Markdown o texto adicional, pero valida estrictamente el plano, los bloques permitidos y los límites antes de exportar.
+- Si el modelo devuelve un JSON inválido, realiza un segundo intento con instrucciones de reparación.
+- Si el proveedor, la configuración o el modelo siguen fallando, cambia al planificador local y exporta igualmente Java y Bedrock. La interfaz informa que se usó el modo de respaldo.
+
+Esta recuperación no puede corregir una caída externa ni solucionar credenciales inválidas, pero evita que esos fallos destruyan el flujo de creación. El modo de respaldo es determinista y puede producir un diseño más sencillo que el solicitado; el usuario debe revisar la vista previa.
