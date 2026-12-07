@@ -7,6 +7,7 @@ from zipfile import ZipFile
 from voxelia_ai.blueprint import Blueprint, BlockPlacement
 from voxelia_ai.exporters import export_packs
 from voxelia_ai.planner import make_plan
+from voxelia_ai.models import list_model_presets, load_model_config
 
 
 class PlannerTests(unittest.TestCase):
@@ -31,6 +32,27 @@ class PlannerTests(unittest.TestCase):
         plan = Blueprint("bad", "test", "test", "x", (BlockPlacement(33, 0, 0, "minecraft:stone"),))
         with self.assertRaises(ValueError):
             plan.validate()
+
+    def test_provider_presets_and_environment_override(self):
+        presets = {p["provider"]: p for p in list_model_presets()}
+        self.assertEqual(presets["openai"]["base_url"], "https://api.openai.com/v1")
+        self.assertEqual(presets["ollama"]["base_url"], "http://localhost:11434/v1")
+        configured = load_model_config("openrouter", environ={
+            "VOXELIA_MODEL": "meta-llama/llama-3.3-70b-instruct",
+            "VOXELIA_API_KEY": "test-secret",
+        })
+        self.assertEqual(configured.model, "meta-llama/llama-3.3-70b-instruct")
+        self.assertEqual(configured.base_url, "https://openrouter.ai/api/v1")
+        self.assertNotIn("test-secret", str(configured.safe_dict()))
+        self.assertEqual(configured.safe_dict()["api_key"], "configured")
+
+    def test_rejects_non_https_remote_model_url(self):
+        with self.assertRaises(ValueError):
+            load_model_config("openai", environ={"VOXELIA_BASE_URL": "http://example.com/v1"})
+
+    def test_openrouter_requires_a_real_model_id(self):
+        with self.assertRaises(ValueError):
+            load_model_config("openrouter", environ={})
 
     def test_both_exports_and_safe_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
