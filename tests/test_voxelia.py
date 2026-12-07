@@ -120,7 +120,7 @@ class PlannerTests(unittest.TestCase):
                 self.assertNotIn("VoxeliaAI_BP/manifest.json", z.namelist())
                 manifest = json.loads(z.read("manifest.json"))
                 self.assertEqual(manifest["format_version"], 2)
-                self.assertEqual(manifest["min_engine_version"], [1, 21, 80])
+                self.assertEqual(manifest["header"]["min_engine_version"], [1, 21, 80])
 
 
 if __name__ == "__main__":
