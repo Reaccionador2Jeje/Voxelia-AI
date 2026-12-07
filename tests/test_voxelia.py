@@ -117,10 +117,28 @@ class PlannerTests(unittest.TestCase):
             with ZipFile(output / "voxelia-bedrock-pack.mcpack") as z:
                 self.assertIn("manifest.json", z.namelist())
                 self.assertIn("functions/build.mcfunction", z.namelist())
+                self.assertIn("VOXELIA-README.txt", z.namelist())
                 self.assertNotIn("VoxeliaAI_BP/manifest.json", z.namelist())
                 manifest = json.loads(z.read("manifest.json"))
                 self.assertEqual(manifest["format_version"], 2)
                 self.assertEqual(manifest["header"]["min_engine_version"], [1, 21, 80])
+                self.assertEqual(manifest["header"]["version"], [1, 0, 0])
+                readme = z.read("VOXELIA-README.txt").decode()
+                self.assertIn("/function build", readme)
+                self.assertIn("Enable cheats", readme)
+
+    def test_each_bedrock_export_gets_unique_pack_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "first"
+            second = Path(tmp) / "second"
+            export_packs(make_plan("una casa"), first)
+            export_packs(make_plan("una torre"), second)
+            with ZipFile(first / "voxelia-bedrock-pack.mcpack") as z1:
+                manifest1 = json.loads(z1.read("manifest.json"))
+            with ZipFile(second / "voxelia-bedrock-pack.mcpack") as z2:
+                manifest2 = json.loads(z2.read("manifest.json"))
+            self.assertNotEqual(manifest1["header"]["uuid"], manifest2["header"]["uuid"])
+            self.assertNotEqual(manifest1["modules"][0]["uuid"], manifest2["modules"][0]["uuid"])
 
 
 if __name__ == "__main__":
