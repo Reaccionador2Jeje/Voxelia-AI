@@ -8,9 +8,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from .ai_provider import generate_blueprint
 from .exporters import export_packs
-from .models import load_model_config
+from .recovery import generate_with_recovery
 from .planner import make_plan
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
@@ -52,9 +51,10 @@ class VoxeliaHandler(BaseHTTPRequestHandler):
                 raise ValueError("Describe una construcción de 1 a 500 caracteres.")
             if mode not in ("local", "ai"):
                 raise ValueError("Modo de generación no válido.")
+            warning = None
+            generation_mode = "local"
             if mode == "ai":
-                config = load_model_config(payload.get("provider"))
-                blueprint = generate_blueprint(prompt, config)
+                blueprint, generation_mode, warning = generate_with_recovery(prompt, payload.get("provider"))
             else:
                 blueprint = make_plan(prompt)
 
@@ -75,6 +75,8 @@ class VoxeliaHandler(BaseHTTPRequestHandler):
                     "preview": (root / "PREVIEW.txt").read_text(encoding="utf-8"),
                     "bundle": base64.b64encode(bundle.read_bytes()).decode("ascii"),
                     "filename": "voxelia-builds.zip",
+                    "generation_mode": generation_mode,
+                    "warning": warning,
                 }
             body = json.dumps(result, ensure_ascii=False).encode("utf-8")
             self._send(200, "application/json; charset=utf-8", body)
