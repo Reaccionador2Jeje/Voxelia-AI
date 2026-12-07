@@ -79,7 +79,7 @@
         <section class="panel preview-panel">
           <div class="preview-toolbar"><div><strong id="preview-title">Vista previa del plano</strong><br><span>Vista superior · coordenadas relativas</span></div><span id="preview-state">Esperando diseño</span></div>
           <div class="canvas-wrap"><canvas id="map" width="900" height="560" aria-label="Vista superior de la construcción generada"></canvas><div class="canvas-empty" id="canvas-empty"><div><span>▦</span>Tu construcción aparecerá aquí<br>cuando generes el primer plano</div></div></div>
-          <div class="preview-footer"><div class="preview-metrics"><div class="metric"><small>Bloques</small><strong id="block-count">—</strong></div><div class="metric"><small>Construcción</small><strong id="build-title">Sin plano</strong></div><div class="metric"><small>Formatos</small><strong>Java + Bedrock</strong></div></div><div class="export-row"><button class="secondary" id="download-java" disabled>↓ Java</button><button class="primary" id="download" disabled>↓ Descargar ZIP</button></div></div>
+          <div class="preview-footer"><div class="preview-metrics"><div class="metric"><small>Bloques</small><strong id="block-count">—</strong></div><div class="metric"><small>Construcción</small><strong id="build-title">Sin plano</strong></div><div class="metric"><small>Formatos</small><strong>Java + Bedrock</strong></div></div><div class="export-row"><button class="secondary" id="download-java" disabled>＋ Contenido</button><button class="primary" id="download" disabled>↓ Descargar ZIP</button></div></div>
           <div class="preview-text" id="preview-text">Aquí aparecerá el resumen del plano y las instrucciones de exportación.</div>
         </section>
       </div>
@@ -136,7 +136,7 @@ $("generate").addEventListener("click",async()=>{
 });
 function setStatus(message,type=""){const el=$("status");el.textContent=message;el.className="status"+(type?" "+type:"")}
 $("download").addEventListener("click",()=>downloadEncoded(lastBundle,"voxelia-builds.zip","application/zip"));
-$("download-java").addEventListener("click",()=>{if(lastJava)downloadEncoded(lastJava,"voxelia-java-datapack.zip","application/zip");else toast("El ZIP incluye el datapack Java y el pack Bedrock.")});
+$("download-java").addEventListener("click",()=>{if(lastJava)downloadEncoded(lastJava,"voxelia-java-datapack.zip","application/zip");else toast("El ZIP contiene el datapack Java y el behavior pack Bedrock.")});
 function artSvg(){return '<svg viewBox="0 0 220 100" aria-hidden="true"><g fill="#7dbb9e"><path d="M76 66V42l34-20 34 20v24h-12V48l-22-13-22 13v18z"/><path d="M92 66V51h12v15zm25 0V51h12v15z" fill="#172d2c"/><path d="M67 68h87v5H67z" fill="#a1d6bd"/></g><path d="M48 79h124" stroke="#527a70" stroke-width="2" stroke-linecap="round"/></svg>'}
 function renderDashboard(){
  $("stat-projects").textContent=projects.length;$("stat-blocks").textContent=projects.reduce((n,p)=>n+(p.blocks||0),0).toLocaleString("es-CL");
