@@ -107,7 +107,7 @@ class PlannerTests(unittest.TestCase):
             output = Path(tmp)
             export_packs(make_plan("puente de ladrillo"), output)
             java = output / "java/data/voxelia/function/build.mcfunction"
-            bedrock = output / "bedrock/VoxeliaAI_BP/functions/build.mcfunction"
+            bedrock = output / "bedrock/functions/build.mcfunction"
             self.assertIn(" keep", java.read_text())
             self.assertIn("function voxelia:build", java.read_text())
             self.assertIn("function build", bedrock.read_text())
