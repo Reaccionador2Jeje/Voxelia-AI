@@ -57,7 +57,8 @@ function localPlan(prompt) {
     const previous=unique.get(key);
     if(previous&&previous.block!==p.block) throw new Error("Plano local con bloques incompatibles.");
     unique.set(key,p);
-  }\n  return {title,prompt,structure,material,placements:validate({title,prompt,structure,material,placements:[...unique.values()]}).placements};
+  }
+  return {title,prompt,structure,material,placements:validate({title,prompt,structure,material,placements:[...unique.values()]}).placements};
 }
 function validate(plan) {
   if(!plan||typeof plan!=="object"||typeof plan.title!=="string"||!plan.title.trim()||plan.title.length>64||
