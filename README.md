@@ -54,3 +54,7 @@ El mod Fabric de Java 1.21.1 es un componente separado; requiere Java 21, Fabric
 - Voxelia no está afiliado a Mojang ni Microsoft.
 
 Consulta `bedrock-addon/README.md` y `java-mod/README.md` para detalles de las integraciones.
+
+## Publicación web
+
+La interfaz está publicada mediante Cloudflare Pages desde la carpeta `web/` del repositorio. El backend Python (`voxelia_ai.webapp`) debe ejecutarse como servicio HTTP independiente; Pages sirve los archivos estáticos y no ejecuta directamente el servidor Python.
