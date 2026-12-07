@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "voxelia",
+  "version": "${version}",
+  "name": "Voxelia AI Builder",
+  "description": "Generate Minecraft structures in-game using the Voxelia AI local service.",
+  "authors": ["AtDev"],
+  "contact": { "sources": "https://github.com/Reaccionador2Jeje/Voxelia-AI" },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.atdev.voxelia.VoxeliaMod"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
