@@ -55,6 +55,10 @@ El mod Fabric de Java 1.21.1 es un componente separado; requiere Java 21, Fabric
 
 Consulta `bedrock-addon/README.md` y `java-mod/README.md` para detalles de las integraciones.
 
-## Publicación web
+## Publicación web y modelo predeterminado
 
-La interfaz está publicada mediante Cloudflare Pages desde la carpeta `web/` del repositorio. El backend Python (`voxelia_ai.webapp`) debe ejecutarse como servicio HTTP independiente; Pages sirve los archivos estáticos y no ejecuta directamente el servidor Python.
+La web publicada usa Cloudflare Pages para la interfaz y una Pages Function en `functions/api/generate.js` para generar y exportar los paquetes. El modelo predeterminado es **Gemma 4 26B** (`@cf/google/gemma-4-26b-a4b-it`) mediante el Worker privado `voxelia-ai-model`, conectado a Pages con el service binding `MODEL`. El Worker no tiene subdominio público y no necesita claves API.
+
+Workers AI incluye 10.000 Neurons diarios sin cargo en el plan Free. Al agotarse esa cuota, la inferencia puede fallar hasta el reinicio diario y Voxelia usa el generador local como respaldo. En el plan Paid, el uso por encima de la cuota gratuita se factura; no cambies de plan ni habilites facturación sin revisar primero los costos. Consulta la [tarifa oficial de Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+
+El servidor Python (`voxelia_ai.webapp`) sigue disponible para desarrollo local y proveedores alternativos; no es necesario para la versión pública en Pages.
