@@ -4,8 +4,10 @@ import unittest
 from http.server import ThreadingHTTPServer
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+from unittest.mock import patch
 
 from voxelia_ai.webapp import VoxeliaHandler
+from voxelia_ai.planner import make_plan
 
 
 class WebAppTests(unittest.TestCase):
@@ -39,6 +41,20 @@ class WebAppTests(unittest.TestCase):
         self.assertGreater(result["blocks"], 0)
         self.assertEqual(result["filename"], "voxelia-builds.zip")
         self.assertTrue(result["bundle"])
+
+    def test_blueprint_endpoint_returns_schema_for_mod(self):
+        with patch("voxelia_ai.webapp.generate_with_recovery", return_value=(make_plan("una torre"), "local_fallback", "offline")):
+            request = Request(
+                self.base + "/api/blueprint",
+                data=json.dumps({"prompt": "una torre", "mode": "ai"}).encode(),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(request) as response:
+                result = json.loads(response.read())
+        self.assertIn("placements", result)
+        self.assertGreater(len(result["placements"]), 0)
+        self.assertEqual(result["generation_mode"], "local_fallback")
 
     def test_invalid_prompt_is_rejected(self):
         request = Request(
