@@ -77,26 +77,17 @@ El adaptador usa OpenAI Responses API para OpenAI y el formato OpenAI-compatible
 
 Las pruebas mockean las respuestas HTTP; no contactan proveedores ni consumen créditos.
 
-## Roadmap
 
-1. Safe local planner, cross-edition export, and model/provider configuration.
-2. AI generation through configured APIs, with strict blueprint validation.
-3. Preview/edit/approve interaction before building in-game.
-4. Native Java and Bedrock in-game integrations, permission checks, rate limits, rollback, and public-server moderation tools.
+## Interfaz web local (preview 0.2)
 
-Official references: [OpenAI models](https://developers.openai.com/api/docs/models), [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility). OpenRouter's model ID and endpoint may vary by provider catalog/account; set them in `config/models.json` or override them with environment variables.
+Voxelia incluye una interfaz web ligera, sin dependencias externas. Iníciala desde la raíz del repositorio:
 
-Voxelia AI is an independent community project and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Microsoft Corporation. No game files are distributed here.
+```sh
+PYTHONPATH=. python3 -m voxelia_ai.webapp
+```
 
-## Roadmap
+Abre `http://127.0.0.1:8765` en el navegador. Puedes generar con el planificador local sin claves, o elegir IA si el proveedor ya está configurado en el entorno del servidor. La interfaz muestra una vista superior del plano y descarga un ZIP que contiene el datapack Java, el behavior pack Bedrock, `blueprint.json` y `PREVIEW.txt`. Las credenciales nunca se envían al navegador.
 
-1. Safe local planner, cross-edition export, and model/provider configuration.
-2. Connect an optional AI provider that returns only the blueprint schema; provider keys stay server-side and are never included in packs.
-3. Preview/edit/approve interaction before building in-game.
-4. Native Java and Bedrock in-game integrations, permission checks, rate limits, rollback, and public-server moderation tools.
+Para escuchar en otra interfaz o puerto, configura `VOXELIA_HOST` y `VOXELIA_PORT` en el entorno antes de iniciar el servidor. No expongas el servidor local a Internet sin añadir autenticación y protección de despliegue.
 
-Official references: [OpenAI models](https://developers.openai.com/api/docs/models), [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility). OpenRouter's model ID and endpoint may vary by provider catalog/account; set them in `config/models.json` or override them with environment variables.
-
-Voxelia AI is an independent community project and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Microsoft Corporation. No game files are distributed here.
-
-Voxelia AI is an independent community project and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Microsoft Corporation. No game files are distributed here.
+La vista previa es 2D; todavía no es una integración dentro del cliente de Minecraft. La ejecución en el juego sigue siendo manual mediante los paquetes exportados.
